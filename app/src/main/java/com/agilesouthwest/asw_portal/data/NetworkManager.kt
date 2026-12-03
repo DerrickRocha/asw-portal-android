@@ -14,7 +14,7 @@ val json = Json {
 
 val jsonMediaType = "application/json; charset=utf-8".toMediaType()
 
-public suspend inline fun <reified Req, reified Res> OkHttpClient.postJson(url: String, body: Req): Res {
+inline fun <reified Req, reified Res> OkHttpClient.postJson(url: String, body: Req): Res {
 
     val requestBody = json.encodeToString(body).toRequestBody(jsonMediaType)
     val request = Request.Builder().url(url).post(requestBody).build()
