@@ -63,7 +63,7 @@ class LoginScreenViewmodel(
             _state.update { it.copy(isLoading = true, formError = null) }
             try {
                 when (val result = repository.login(email, password)) {
-                    LoginResult.Success -> Unit
+                    is LoginResult.Success -> Unit
                     is LoginResult.Failure -> _state.update { it.copy(formError = result.error) }
                 }
             } finally {
