@@ -15,7 +15,7 @@ val json = Json {
 val jsonMediaType = "application/json; charset=utf-8".toMediaType()
 
 public suspend inline fun <reified Req, reified Res> OkHttpClient.postJson(url: String, body: Req): Res {
-    val requestBody = json.encodeToString(body).toRequestBody(jsonMediaType)
+    /*val requestBody = json.encodeToString(body).toRequestBody(jsonMediaType)
     val request = Request.Builder()
         .url(url)
         .post(requestBody)
@@ -26,5 +26,18 @@ public suspend inline fun <reified Req, reified Res> OkHttpClient.postJson(url: 
         }
         val responseString = response.body.string()
         json.decodeFromString(responseString)
+    }*/
+
+    val requestBody = json.encodeToString(body).toRequestBody(jsonMediaType)
+    val request = Request.Builder().url(url).post(requestBody).build()
+
+    val responseString = newCall(request).execute().use { response ->
+        val text = response.body.string()
+        if (!response.isSuccessful) throw HttpStatusException(response.code, text)
+        text
     }
+    return json.decodeFromString(responseString)
 }
+
+class HttpStatusException(val code: Int, val errorBody: String?) :
+    Exception("HTTP $code")

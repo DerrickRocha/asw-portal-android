@@ -23,10 +23,11 @@ class AswPortalAppViewModel(
         // running the check concurrently and enforcing a minimum splash duration
         viewModelScope.launch {
             val minSplash = async { delay(2.seconds) }
-            val isLoggedIn = repository.isLoggedIn()
             minSplash.await()
-            _state.value =
-                if (isLoggedIn) AswPortalState.Home else AswPortalState.Authenticate
+            repository.isLoggedIn.collect { isLoggedIn ->
+                _state.value =
+                    if (isLoggedIn) AswPortalState.Home else AswPortalState.Authenticate
+            }
         }
     }
 }
