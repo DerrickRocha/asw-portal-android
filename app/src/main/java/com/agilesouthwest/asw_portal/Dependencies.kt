@@ -35,6 +35,4 @@ object Dependencies {
         store = TokenStore(tokenCrypto, context.tokenDataStore)
     }
 
-
-
 }

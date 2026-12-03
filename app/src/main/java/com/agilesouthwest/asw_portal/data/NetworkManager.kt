@@ -5,7 +5,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.io.IOException
 
 val json = Json {
     ignoreUnknownKeys = true
@@ -27,5 +26,4 @@ inline fun <reified Req, reified Res> OkHttpClient.postJson(url: String, body: R
     return json.decodeFromString(responseString)
 }
 
-class HttpStatusException(val code: Int, val errorBody: String?) :
-    Exception("HTTP $code")
+class HttpStatusException(val code: Int, val errorBody: String?) : Exception("HTTP $code")
