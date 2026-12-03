@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import okhttp3.OkHttpClient
+import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 
 interface AuthenticationRepository {
 
@@ -43,8 +45,14 @@ class AuthenticationRepositoryImplementation(
                 )
                 store.saveTokens(response)
                 LoginResult.Success(response)
-            } catch (exception: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IOException) {
                 LoginResult.Failure(LoginError.Network)
+            } catch (e: HttpStatusException) {
+                LoginResult.Failure(
+                    if (e.code == 401) LoginError.InvalidCredentials else LoginError.Unknown
+                )
             }
         }
 }
