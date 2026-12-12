@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
 class AswPortalAppViewModel(
-    private val repository: AuthenticationRepository = Dependencies.authenticationRepository!!
+    private val repository: AuthenticationRepository = Dependencies.authenticationRepository
 ) :
     ViewModel() {
     private val _state = MutableStateFlow<AswPortalState>(AswPortalState.Splash)
