@@ -1,6 +1,8 @@
 package com.agilesouthwest.asw_portal.data
 
+import com.agilesouthwest.asw_portal.data.authentication.LoginRequest
 import com.agilesouthwest.asw_portal.data.authentication.TokenStore
+import com.agilesouthwest.asw_portal.data.authentication.Tokens
 import com.agilesouthwest.asw_portal.ui.viewmodels.LoginError
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -17,8 +19,10 @@ import kotlin.coroutines.cancellation.CancellationException
 interface AuthenticationRepository {
 
     val isLoggedIn: Flow<Boolean>
-    suspend fun isLoggedIn(): Boolean
+
     suspend fun login(username: String, password: String): LoginResult
+
+    suspend fun refreshToken(refreshToken: String): Tokens
 }
 
 class AuthenticationRepositoryImplementation(
@@ -32,18 +36,15 @@ class AuthenticationRepositoryImplementation(
             .distinctUntilChanged()
             .flowOn(dispatcher)
 
-    override suspend fun isLoggedIn(): Boolean = withContext(Dispatchers.IO) {
-        false
-    }
 
     override suspend fun login(username: String, password: String): LoginResult =
         withContext(dispatcher) {
             try {
                 val response = client.postJson<LoginRequest, LoginResponse>(
-                    "https://api-development.agilesouthwest.com/auth/login",
+                    "/auth/login",
                     LoginRequest(username, password)
                 )
-                store.saveTokens(response)
+                store.saveTokens(Tokens(response.accessToken, response.idToken, response.refreshToken))
                 LoginResult.Success(response)
             } catch (e: CancellationException) {
                 throw e
@@ -55,6 +56,10 @@ class AuthenticationRepositoryImplementation(
                 )
             }
         }
+
+    override suspend fun refreshToken(refreshToken: String): Tokens {
+        TODO("Not yet implemented")
+    }
 }
 
 sealed interface LoginResult {

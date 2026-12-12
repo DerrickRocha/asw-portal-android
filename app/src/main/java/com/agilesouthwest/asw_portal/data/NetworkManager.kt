@@ -1,5 +1,6 @@
 package com.agilesouthwest.asw_portal.data
 
+import com.agilesouthwest.asw_portal.data.network.BaseUrl
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -16,7 +17,7 @@ val jsonMediaType = "application/json; charset=utf-8".toMediaType()
 inline fun <reified Req, reified Res> OkHttpClient.postJson(url: String, body: Req): Res {
 
     val requestBody = json.encodeToString(body).toRequestBody(jsonMediaType)
-    val request = Request.Builder().url(url).post(requestBody).build()
+    val request = Request.Builder().url(BaseUrl + url).post(requestBody).build()
 
     val responseString = newCall(request).execute().use { response ->
         val text = response.body.string()

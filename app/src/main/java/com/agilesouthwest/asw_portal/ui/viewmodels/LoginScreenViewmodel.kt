@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class LoginScreenViewmodel(
-    private val repository: AuthenticationRepository = Dependencies.authenticationRepository
+    private val repository: AuthenticationRepository = Dependencies.authenticationRepository!!
 ) : ViewModel() {
 
     val emailState = TextFieldState()

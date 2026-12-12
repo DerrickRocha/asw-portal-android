@@ -1,4 +1,4 @@
-package com.agilesouthwest.asw_portal.data
+package com.agilesouthwest.asw_portal.data.authentication
 
 import kotlinx.serialization.Serializable
 
