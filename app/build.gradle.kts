@@ -48,6 +48,11 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.viewmodel)
     implementation(libs.androidx.navigation3.ui)
+    implementation(libs.squareup.okhttp)
+    implementation(libs.ktx.serialization)
+    implementation(libs.tink)
+    implementation(libs.datastore)
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
