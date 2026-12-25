@@ -2,8 +2,8 @@ package com.agilesouthwest.asw_portal
 
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
-import com.agilesouthwest.asw_portal.data.AuthenticationRepository
-import com.agilesouthwest.asw_portal.data.AuthenticationRepositoryImplementation
+import com.agilesouthwest.asw_portal.data.repositories.AuthenticationRepository
+import com.agilesouthwest.asw_portal.data.repositories.AuthenticationRepositoryImplementation
 import com.agilesouthwest.asw_portal.data.authentication.TokenStore
 import com.agilesouthwest.asw_portal.data.encryption.TokenCrypto
 import kotlinx.coroutines.CoroutineScope

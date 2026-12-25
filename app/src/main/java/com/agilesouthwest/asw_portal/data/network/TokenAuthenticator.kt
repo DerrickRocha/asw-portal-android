@@ -1,6 +1,6 @@
 package com.agilesouthwest.asw_portal.data.network
 
-import com.agilesouthwest.asw_portal.data.AuthenticationRepository
+import com.agilesouthwest.asw_portal.data.repositories.AuthenticationRepository
 import com.agilesouthwest.asw_portal.data.authentication.TokenStore
 import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator

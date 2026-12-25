@@ -3,7 +3,6 @@ package com.agilesouthwest.asw_portal.ui.composables
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -71,11 +70,6 @@ fun TenantListItem() {
             Text("Smiling Moon Farm")
         }
     }
-}
-
-@Composable
-fun HomeScreenDisplay(padding: PaddingValues) {
-    Text("Kiss my Black Ass", modifier = Modifier.padding(padding))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
