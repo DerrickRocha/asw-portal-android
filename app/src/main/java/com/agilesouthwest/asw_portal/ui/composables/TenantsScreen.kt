@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.agilesouthwest.asw_portal.data.models.Tenant
 import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsScreenViewModel
 import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsState
 
@@ -57,7 +58,7 @@ fun TenantsScreenContent(state: TenantsState) {
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     items(items = state.tenantsList, key = { it.id }) {
-                        TenantListItem()
+                        TenantListItem(tenant = it)
                     }
                 }
             }
@@ -66,10 +67,10 @@ fun TenantsScreenContent(state: TenantsState) {
 }
 
 @Composable
-fun TenantListItem() {
+fun TenantListItem(tenant: Tenant) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Text("Smiling Moon Farm")
+            Text(text = tenant.name)
         }
     }
 }

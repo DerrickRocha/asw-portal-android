@@ -1,6 +1,5 @@
-package com.agilesouthwest.asw_portal.data
+package com.agilesouthwest.asw_portal.data.network
 
-import com.agilesouthwest.asw_portal.data.network.BaseUrl
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -19,12 +18,18 @@ inline fun <reified Req, reified Res> OkHttpClient.postJson(url: String, body: R
     val requestBody = json.encodeToString(body).toRequestBody(jsonMediaType)
     val request = Request.Builder().url(BaseUrl + url).post(requestBody).build()
 
-    val responseString = newCall(request).execute().use { response ->
-        val text = response.body.string()
-        if (!response.isSuccessful) throw HttpStatusException(response.code, text)
-        text
-    }
-    return json.decodeFromString(responseString)
+    return json.decodeFromString(responseString(request))
+}
+
+inline fun <reified Res> OkHttpClient.getJson(url: String): Res {
+    val request = Request.Builder().url(BaseUrl + url).get().build()
+    return json.decodeFromString(responseString(request))
+}
+
+fun OkHttpClient.responseString(request: Request): String = newCall(request).execute().use { response ->
+    val text = response.body.string()
+    if (!response.isSuccessful) throw HttpStatusException(response.code, text)
+    text
 }
 
 class HttpStatusException(val code: Int, val errorBody: String?) : Exception("HTTP $code")

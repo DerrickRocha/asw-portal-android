@@ -1,10 +1,10 @@
 package com.agilesouthwest.asw_portal.data.repositories
 
-import com.agilesouthwest.asw_portal.data.HttpStatusException
+import com.agilesouthwest.asw_portal.data.network.HttpStatusException
 import com.agilesouthwest.asw_portal.data.authentication.LoginRequest
 import com.agilesouthwest.asw_portal.data.authentication.TokenStore
 import com.agilesouthwest.asw_portal.data.authentication.Tokens
-import com.agilesouthwest.asw_portal.data.postJson
+import com.agilesouthwest.asw_portal.data.network.postJson
 import com.agilesouthwest.asw_portal.ui.viewmodels.LoginError
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
