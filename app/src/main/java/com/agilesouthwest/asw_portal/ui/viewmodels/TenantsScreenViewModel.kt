@@ -23,14 +23,16 @@ class TenantsScreenViewModel(): ViewModel() {
             _tenantsState.update { it.copy(loading = true) }
             val tenants = mutableListOf<Tenant>()
             repeat(5) {
-                tenants.add(Tenant(1, "Smiling Moon Farm $it"))
+                tenants.add(Tenant(it, "Smiling Moon Farm $it"))
             }
             _tenantsState.update { it.copy(tenantsList = tenants) }
         }
     }
 
-    data class TenantsState(val loading: Boolean = false, val tenantsList: List<Tenant> = emptyList(), val error: TenantScreenError? = null)
 }
+
+data class TenantsState(val loading: Boolean = false, val tenantsList: List<Tenant> = emptyList(), val error: TenantScreenError? = null)
+
 
 interface TenantScreenError {
 
