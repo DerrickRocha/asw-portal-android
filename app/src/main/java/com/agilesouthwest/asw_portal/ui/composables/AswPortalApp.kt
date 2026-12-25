@@ -7,8 +7,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation3.runtime.NavBackStack
-import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
@@ -35,14 +33,14 @@ fun AswPortalApp(
 
 @Composable
 fun HomeNavDisplay(modifier: Modifier) {
-    val backstack = rememberNavBackStack(AppKey.HomeKey)
+    val backstack = rememberNavBackStack(AppKey.TenantsKey)
     NavDisplay(
         modifier = modifier.fillMaxSize(),
         backStack = backstack,
         onBack = { if (backstack.size > 1) backstack.removeLastOrNull() },
         entryProvider = entryProvider {
-            entry(AppKey.HomeKey) {
-                HomeScreen()
+            entry(AppKey.TenantsKey) {
+                TenantsScreen()
             }
         }
     )
