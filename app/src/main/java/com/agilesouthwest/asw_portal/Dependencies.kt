@@ -2,12 +2,12 @@ package com.agilesouthwest.asw_portal
 
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
+import com.agilesouthwest.asw_portal.data.AppPreferencesStore
 import com.agilesouthwest.asw_portal.data.authentication.Session
 import com.agilesouthwest.asw_portal.data.repositories.AuthenticationRepository
 import com.agilesouthwest.asw_portal.data.repositories.AuthenticationRepositoryImplementation
 import com.agilesouthwest.asw_portal.data.authentication.TokenStore
 import com.agilesouthwest.asw_portal.data.encryption.TokenCrypto
-import com.agilesouthwest.asw_portal.data.network.BaseUrl
 import com.agilesouthwest.asw_portal.data.network.TokenAuthenticator
 import com.agilesouthwest.asw_portal.data.repositories.TenantsRepository
 import com.agilesouthwest.asw_portal.data.repositories.TenantsRepositoryImplementation
@@ -23,7 +23,7 @@ import okhttp3.Response
 object Dependencies {
 
     private val Context.tokenDataStore by preferencesDataStore(name = "auth_tokens")
-
+    private val Context.appPreferencesStore by preferencesDataStore(name = "app_preferences")
 
     lateinit var authenticationRepository: AuthenticationRepository
     lateinit var tenantsRepository: TenantsRepository
@@ -32,12 +32,13 @@ object Dependencies {
 
         val tokenCrypto = TokenCrypto(context)
         val store = TokenStore(tokenCrypto, context.tokenDataStore, CoroutineScope(SupervisorJob() + Dispatchers.IO))
+        val appPreferencesStore = AppPreferencesStore(context.appPreferencesStore, CoroutineScope(SupervisorJob() + Dispatchers.IO))
+
         val aswClientPlain: OkHttpClient = Builder()
             .addInterceptor { chain ->
                 val original = chain.request()
                 val requestWithHeaders = original.newBuilder()
                     .header("Accept", "application/json")
-                    .header("X-Tenant-Id", "2")
                     .build()
                 chain.proceed(requestWithHeaders)
             }
@@ -47,14 +48,17 @@ object Dependencies {
         authenticationRepository = AuthenticationRepositoryImplementation(aswClientPlain, store)
 
         val aswClientAuth = aswClientPlain.newBuilder()
-            .addInterceptor(AuthInterceptor(store))
+            .addInterceptor(AuthInterceptor(store, appPreferencesStore))
             .authenticator(TokenAuthenticator(authenticationRepository, store))
             .build()
 
-        tenantsRepository = TenantsRepositoryImplementation(aswClientAuth)
+        tenantsRepository = TenantsRepositoryImplementation(aswClientAuth, appPreferencesStore)
     }
 
-    class AuthInterceptor(private val tokenStore: TokenStore): Interceptor {
+    class AuthInterceptor(
+        private val tokenStore: TokenStore,
+        private val appPreferencesStore: AppPreferencesStore
+    ): Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request = chain.request()
 
@@ -68,18 +72,21 @@ object Dependencies {
                 return chain.proceed(request)
             }
 
-            // 3. Get the token: cached value, or wait for the startup load
             val token = tokenStore.cachedIdToken()
                 ?: (runBlocking { tokenStore.awaitLoaded() } as? Session.LoggedIn)
                     ?.tokens?.accessToken
 
-            // 4. No session: send the request as-is (the server will answer 401)
+            // No session: send the request as-is (the server will answer 401)
             if (token == null) return chain.proceed(request)
 
-            // 5. Attach the bearer token
+            val tenantId = appPreferencesStore.tenantId
+
+            val requestBuilder = request.newBuilder()
+
             return chain.proceed(
-                request.newBuilder()
+                requestBuilder
                     .header("Authorization", "Bearer $token")
+                    .header("X-Tenant-Id", "$tenantId")
                     .build()
             )
 

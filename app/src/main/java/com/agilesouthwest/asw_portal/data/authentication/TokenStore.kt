@@ -22,14 +22,13 @@ import java.security.GeneralSecurityException
 class TokenStore(
     private val tokenCrypto: TokenCrypto,
     private val tokenDataStore: DataStore<Preferences>,
-    private val scope: CoroutineScope
+    scope: CoroutineScope
 ) {
     private val accessKey = stringPreferencesKey("access")
     private val idKey = stringPreferencesKey("id")
     private val refreshKey = stringPreferencesKey("refresh")
 
     private val _session = MutableStateFlow<Session>(Session.Loading)
-    val session: StateFlow<Session> = _session.asStateFlow()
     private val mutex = Mutex()
 
     fun cachedIdToken(): String? =
