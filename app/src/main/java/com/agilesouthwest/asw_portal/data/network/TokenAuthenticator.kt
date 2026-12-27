@@ -19,12 +19,10 @@ class TokenAuthenticator(
     override fun authenticate(route: Route?, response: Response): Request? {
         val request = response.request
 
-        // No token was sent, so there is nothing to refresh (e.g. a bad-password 401)
         val sentToken = request.header("Authorization")
             ?.removePrefix("Bearer ")
             ?: return null
 
-        // Give up if we've already retried this request
         if (responseCount(response) >= 2) return null
 
         // One refresh at a time
@@ -35,10 +33,8 @@ class TokenAuthenticator(
                 return request.withToken(current)
             }
 
-            // We need a refresh token
             val refreshToken = runBlocking { tokenStore.refreshToken() } ?: return null
 
-            // Try to refresh
             val refreshed = try {
                 runBlocking { repository.refreshToken(refreshToken) }
             } catch (e: IOException) {

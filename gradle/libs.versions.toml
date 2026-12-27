@@ -8,12 +8,13 @@ lifecycleRuntimeKtx = "2.6.1"
 activityCompose = "1.8.0"
 kotlin = "2.4.21"
 composeBom = "2026.02.01"
-navigation3Ui = "1.2.1"
+navigation3Ui = "1.2.2"
 viewmodel = "2.10.0"
 okhttp = "5.5.1"
 ktxSerialization = "1.13.0"
 tink = "1.24.0"
 datastore = "1.3.0"
+navigationViewmodel = "2.11.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -36,6 +37,7 @@ squareup-okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref
 ktx-serialization = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "ktxSerialization" }
 tink = { group = "com.google.crypto.tink", name = "tink-android" , version.ref = "tink"}
 datastore = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore"}
+navigationViewmodel = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version.ref = "navigationViewmodel" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

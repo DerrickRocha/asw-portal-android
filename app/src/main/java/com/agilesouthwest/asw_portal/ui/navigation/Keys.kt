@@ -9,6 +9,8 @@ sealed interface AppKey : NavKey {
     @Serializable
     data object TenantsKey : AppKey
 
+    @Serializable
+    data class TenantDetailsKey(val tenantId: Int): AppKey
 }
 
 @Serializable

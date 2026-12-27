@@ -29,13 +29,13 @@ import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsScreenViewModel
 import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsState
 
 @Composable
-fun TenantsScreen(viewmodel: TenantsScreenViewModel = viewModel()) {
+fun TenantsScreen(viewmodel: TenantsScreenViewModel = viewModel(), onItemClicked: (Int) -> Unit) {
     val state by viewmodel.tenantsState.collectAsState()
-    TenantsScreenContent(state, viewmodel::onTenantClicked)
+    TenantsScreenContent(state, onItemClicked)
 }
 
 @Composable
-fun TenantsScreenContent(state: TenantsState, onItemClicked: (Tenant) -> Unit = {}) {
+fun TenantsScreenContent(state: TenantsState, onItemClicked: (Int) -> Unit = {}) {
     Scaffold(
         topBar = {
             TenantsScreenTopBar()
@@ -68,11 +68,11 @@ fun TenantsScreenContent(state: TenantsState, onItemClicked: (Tenant) -> Unit = 
 }
 
 @Composable
-fun TenantListItem(tenant: Tenant, onItemClicked: (Tenant) -> Unit) {
+fun TenantListItem(tenant: Tenant, onItemClicked: (Int) -> Unit) {
     Card(modifier = Modifier
         .fillMaxWidth()
         .clickable(onClick = {
-            onItemClicked(tenant)
+            onItemClicked(tenant.tenantId)
         })) {
         Row(modifier = Modifier
             .fillMaxWidth()

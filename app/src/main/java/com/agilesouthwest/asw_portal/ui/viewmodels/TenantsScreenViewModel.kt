@@ -30,10 +30,6 @@ class TenantsScreenViewModel(
         }
     }
 
-    fun onTenantClicked(tenant: Tenant) {
-
-    }
-
 }
 
 data class TenantsState(val loading: Boolean = false, val tenantsList: List<Tenant> = emptyList(), val error: TenantScreenError? = null)

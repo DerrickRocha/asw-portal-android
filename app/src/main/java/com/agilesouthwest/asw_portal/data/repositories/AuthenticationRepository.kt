@@ -2,6 +2,7 @@ package com.agilesouthwest.asw_portal.data.repositories
 
 import com.agilesouthwest.asw_portal.data.network.HttpStatusException
 import com.agilesouthwest.asw_portal.data.authentication.LoginRequest
+import com.agilesouthwest.asw_portal.data.authentication.RefreshedTokens
 import com.agilesouthwest.asw_portal.data.authentication.TokenStore
 import com.agilesouthwest.asw_portal.data.authentication.Tokens
 import com.agilesouthwest.asw_portal.data.network.postJson
@@ -24,7 +25,7 @@ interface AuthenticationRepository {
 
     suspend fun login(username: String, password: String): LoginResult
 
-    suspend fun refreshToken(refreshToken: String): Tokens?
+    suspend fun refreshToken(refreshToken: String): RefreshedTokens?
 }
 
 class AuthenticationRepositoryImplementation(
@@ -59,9 +60,9 @@ class AuthenticationRepositoryImplementation(
             }
         }
 
-    override suspend fun refreshToken(refreshToken: String): Tokens? = withContext(dispatcher){
+    override suspend fun refreshToken(refreshToken: String): RefreshedTokens? = withContext(dispatcher){
         try {
-            client.postJson<RefreshRequest, Tokens>("/auth/refresh", RefreshRequest(refreshToken))
+            client.postJson<RefreshRequest, RefreshedTokens>("/auth/refresh", RefreshRequest(refreshToken))
         }
         catch (_: HttpStatusException) {
             return@withContext null

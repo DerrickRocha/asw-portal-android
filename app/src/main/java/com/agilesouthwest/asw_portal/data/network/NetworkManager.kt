@@ -27,8 +27,8 @@ inline fun <reified Res> OkHttpClient.getJson(url: String): Res {
 }
 
 fun OkHttpClient.responseString(request: Request): String = newCall(request).execute().use { response ->
+    if (!response.isSuccessful) throw HttpStatusException(response.code, response.message)
     val text = response.body.string()
-    if (!response.isSuccessful) throw HttpStatusException(response.code, text)
     text
 }
 

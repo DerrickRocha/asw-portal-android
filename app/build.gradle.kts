@@ -52,6 +52,7 @@ dependencies {
     implementation(libs.ktx.serialization)
     implementation(libs.tink)
     implementation(libs.datastore)
+    implementation(libs.navigationViewmodel)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

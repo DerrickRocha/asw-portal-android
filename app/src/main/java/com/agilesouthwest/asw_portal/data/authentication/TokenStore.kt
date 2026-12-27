@@ -100,7 +100,7 @@ class TokenStore(
         }
     }
 
-    suspend fun saveRefreshedTokens(refreshed: Tokens) {
+    suspend fun saveRefreshedTokens(refreshed: RefreshedTokens) {
         val access = tokenCrypto.encrypt(refreshed.accessToken, "access")
         val id = tokenCrypto.encrypt(refreshed.idToken, "id")
         tokenDataStore.edit {
@@ -116,5 +116,7 @@ sealed interface Session {
     data class LoggedIn(val tokens: Tokens) : Session
 }
 
-@Serializable
 data class Tokens(val accessToken: String, val idToken: String, val refreshToken: String)
+
+@Serializable
+data class RefreshedTokens(val accessToken: String, val idToken: String)
