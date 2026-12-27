@@ -1,5 +1,6 @@
 package com.agilesouthwest.asw_portal.ui.composables
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,11 +31,11 @@ import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsState
 @Composable
 fun TenantsScreen(viewmodel: TenantsScreenViewModel = viewModel()) {
     val state by viewmodel.tenantsState.collectAsState()
-    TenantsScreenContent(state)
+    TenantsScreenContent(state, viewmodel::onTenantClicked)
 }
 
 @Composable
-fun TenantsScreenContent(state: TenantsState) {
+fun TenantsScreenContent(state: TenantsState, onItemClicked: (Tenant) -> Unit = {}) {
     Scaffold(
         topBar = {
             TenantsScreenTopBar()
@@ -57,8 +58,8 @@ fun TenantsScreenContent(state: TenantsState) {
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    items(items = state.tenantsList, key = { it.id }) {
-                        TenantListItem(tenant = it)
+                    items(items = state.tenantsList, key = { it.tenantId }) {
+                        TenantListItem(tenant = it, onItemClicked)
                     }
                 }
             }
@@ -67,9 +68,15 @@ fun TenantsScreenContent(state: TenantsState) {
 }
 
 @Composable
-fun TenantListItem(tenant: Tenant) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+fun TenantListItem(tenant: Tenant, onItemClicked: (Tenant) -> Unit) {
+    Card(modifier = Modifier
+        .fillMaxWidth()
+        .clickable(onClick = {
+            onItemClicked(tenant)
+        })) {
+        Row(modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)) {
             Text(text = tenant.name)
         }
     }
@@ -86,6 +93,6 @@ fun TenantsScreenTopBar() {
 
 @Composable
 @Preview(showSystemUi = true)
-fun HomeScreenPreview(){
+fun HomeScreenPreview() {
     TenantsScreenContent(TenantsState())
 }

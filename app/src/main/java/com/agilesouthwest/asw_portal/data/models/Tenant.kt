@@ -1,3 +1,6 @@
 package com.agilesouthwest.asw_portal.data.models
 
-class Tenant(val id: Int, val name: String)
+import kotlinx.serialization.Serializable
+
+@Serializable
+class Tenant(val tenantId: Int, val name: String)

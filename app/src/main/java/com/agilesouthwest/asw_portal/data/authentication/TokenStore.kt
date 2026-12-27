@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.Serializable
 import java.security.GeneralSecurityException
 
 class TokenStore(
@@ -115,4 +116,5 @@ sealed interface Session {
     data class LoggedIn(val tokens: Tokens) : Session
 }
 
+@Serializable
 data class Tokens(val accessToken: String, val idToken: String, val refreshToken: String)

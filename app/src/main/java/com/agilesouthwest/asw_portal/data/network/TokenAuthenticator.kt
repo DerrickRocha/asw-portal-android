@@ -19,42 +19,39 @@ class TokenAuthenticator(
     override fun authenticate(route: Route?, response: Response): Request? {
         val request = response.request
 
-        // 1. Only handle our own API
-        if (request.url.host != BaseUrl) return null
-
-        // 2. No token was sent, so there is nothing to refresh (e.g. a bad-password 401)
+        // No token was sent, so there is nothing to refresh (e.g. a bad-password 401)
         val sentToken = request.header("Authorization")
             ?.removePrefix("Bearer ")
             ?: return null
 
-        // 3. Give up if we've already retried this request
+        // Give up if we've already retried this request
         if (responseCount(response) >= 2) return null
 
-        // 4. One refresh at a time
+        // One refresh at a time
         synchronized(lock) {
-            // 5. Someone else may have refreshed while we waited for the lock
+            // Someone else may have refreshed while we waited for the lock
             val current = tokenStore.cachedIdToken()
             if (current != null && current != sentToken) {
                 return request.withToken(current)
             }
 
-            // 6. We need a refresh token
+            // We need a refresh token
             val refreshToken = runBlocking { tokenStore.refreshToken() } ?: return null
 
-            // 7. Try to refresh
+            // Try to refresh
             val refreshed = try {
                 runBlocking { repository.refreshToken(refreshToken) }
             } catch (e: IOException) {
                 return null            // offline or timeout: fail this request, keep the session
             }
 
-            // 8. Refresh token rejected: the session is over
-            /*if (refreshed == null) {
+            // Refresh token rejected: the session is over
+            if (refreshed == null) {
                 runBlocking { tokenStore.clearTokens() }   // isLoggedIn flips, app returns to login
                 return null
-            }*/
+            }
 
-            // 9. Save and retry with the new token
+            // Save and retry with the new token
             runBlocking { tokenStore.saveRefreshedTokens(refreshed) }
             return request.withToken(refreshed.idToken)
         }

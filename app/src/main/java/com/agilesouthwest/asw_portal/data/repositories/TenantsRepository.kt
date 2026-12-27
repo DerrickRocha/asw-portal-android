@@ -11,7 +11,6 @@ interface TenantsRepository {
     suspend fun getTenants(): List<Tenant>
 }
 
-
 class TenantsRepositoryImplementation(
     private val client: OkHttpClient,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
@@ -19,12 +18,10 @@ class TenantsRepositoryImplementation(
 
     override suspend fun getTenants(): List<Tenant> = withContext(dispatcher) {
         try {
-            val tenants = client.getJson<List<Tenant>>("/tenants/all")
-            tenants
+            client.getJson<List<Tenant>>("/tenants/all")
         } catch (exception: Exception) {
             throw exception
         }
-
     }
 
 }

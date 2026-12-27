@@ -24,7 +24,7 @@ interface AuthenticationRepository {
 
     suspend fun login(username: String, password: String): LoginResult
 
-    suspend fun refreshToken(refreshToken: String): Tokens
+    suspend fun refreshToken(refreshToken: String): Tokens?
 }
 
 class AuthenticationRepositoryImplementation(
@@ -59,8 +59,13 @@ class AuthenticationRepositoryImplementation(
             }
         }
 
-    override suspend fun refreshToken(refreshToken: String): Tokens {
-        TODO("Not yet implemented")
+    override suspend fun refreshToken(refreshToken: String): Tokens? = withContext(dispatcher){
+        try {
+            client.postJson<RefreshRequest, Tokens>("/auth/refresh", RefreshRequest(refreshToken))
+        }
+        catch (_: HttpStatusException) {
+            return@withContext null
+        }
     }
 }
 
