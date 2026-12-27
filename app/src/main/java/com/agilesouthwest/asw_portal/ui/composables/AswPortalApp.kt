@@ -51,7 +51,7 @@ fun HomeNavDisplay(modifier: Modifier) {
                         backstack.add(AppKey.TenantDetailsKey(it))
                     })
                 }
-                entry<AppKey.TenantDetailsKey>(metadata = mapOf("tenantId" to "1234567890")) {
+                entry<AppKey.TenantDetailsKey> {
                     TenantDetailsScreen()
                 }
         }
