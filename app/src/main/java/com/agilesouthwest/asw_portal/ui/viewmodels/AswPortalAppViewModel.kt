@@ -3,7 +3,7 @@ package com.agilesouthwest.asw_portal.ui.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.agilesouthwest.asw_portal.Dependencies
-import com.agilesouthwest.asw_portal.data.AuthenticationRepository
+import com.agilesouthwest.asw_portal.data.repositories.AuthenticationRepository
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

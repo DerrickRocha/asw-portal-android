@@ -7,10 +7,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation3.runtime.NavBackStack
-import androidx.navigation3.runtime.NavKey
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.agilesouthwest.asw_portal.ui.composables.auth.LoginScreen
 import com.agilesouthwest.asw_portal.ui.composables.auth.SignupScreen
@@ -26,7 +27,7 @@ fun AswPortalApp(
 ) {
     val state: AswPortalState by viewModel.state.collectAsState()
 
-    when(state) {
+    when (state) {
         AswPortalState.Authenticate -> AuthenticationNavDisplay(modifier)
         AswPortalState.Home -> HomeNavDisplay(modifier)
         AswPortalState.Splash -> SplashScreen(modifier)
@@ -35,17 +36,31 @@ fun AswPortalApp(
 
 @Composable
 fun HomeNavDisplay(modifier: Modifier) {
-    val backstack = rememberNavBackStack(AppKey.HomeKey)
+    val backstack = rememberNavBackStack(AppKey.TenantsKey)
     NavDisplay(
         modifier = modifier.fillMaxSize(),
         backStack = backstack,
         onBack = { if (backstack.size > 1) backstack.removeLastOrNull() },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
         entryProvider = entryProvider {
-            entry(AppKey.HomeKey) {
-                HomeScreen()
-            }
+                entry(AppKey.TenantsKey) {
+                    TenantsScreen(onItemClicked = {
+                        backstack.add(AppKey.TenantDetailsKey(it))
+                    })
+                }
+                entry<AppKey.TenantDetailsKey> {
+                    TenantDetailsScreen()
+                }
         }
     )
+}
+
+@Composable
+fun TenantDetailsScreen() {
+    Text("Hello World")
 }
 
 @Composable

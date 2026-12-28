@@ -20,9 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AswPortalTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    AswPortalApp(Modifier.padding(innerPadding))
-                }
+                AswPortalApp()
             }
         }
     }

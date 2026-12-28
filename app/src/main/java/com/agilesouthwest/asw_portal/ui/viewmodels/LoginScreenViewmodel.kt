@@ -5,8 +5,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.agilesouthwest.asw_portal.Dependencies
-import com.agilesouthwest.asw_portal.data.AuthenticationRepository
-import com.agilesouthwest.asw_portal.data.LoginResult
+import com.agilesouthwest.asw_portal.data.repositories.AuthenticationRepository
+import com.agilesouthwest.asw_portal.data.repositories.LoginResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

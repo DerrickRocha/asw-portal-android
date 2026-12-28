@@ -7,8 +7,10 @@ import kotlinx.serialization.Serializable
 sealed interface AppKey : NavKey {
 
     @Serializable
-    data object HomeKey : AppKey
+    data object TenantsKey : AppKey
 
+    @Serializable
+    data class TenantDetailsKey(val tenantId: Int): AppKey
 }
 
 @Serializable

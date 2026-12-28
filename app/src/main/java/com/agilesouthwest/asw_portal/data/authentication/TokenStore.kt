@@ -16,19 +16,19 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.Serializable
 import java.security.GeneralSecurityException
 
 class TokenStore(
     private val tokenCrypto: TokenCrypto,
     private val tokenDataStore: DataStore<Preferences>,
-    private val scope: CoroutineScope
+    scope: CoroutineScope
 ) {
     private val accessKey = stringPreferencesKey("access")
     private val idKey = stringPreferencesKey("id")
     private val refreshKey = stringPreferencesKey("refresh")
 
     private val _session = MutableStateFlow<Session>(Session.Loading)
-    val session: StateFlow<Session> = _session.asStateFlow()
     private val mutex = Mutex()
 
     fun cachedIdToken(): String? =
@@ -99,7 +99,7 @@ class TokenStore(
         }
     }
 
-    suspend fun saveRefreshedTokens(refreshed: Tokens) {
+    suspend fun saveRefreshedTokens(refreshed: RefreshedTokens) {
         val access = tokenCrypto.encrypt(refreshed.accessToken, "access")
         val id = tokenCrypto.encrypt(refreshed.idToken, "id")
         tokenDataStore.edit {
@@ -116,3 +116,6 @@ sealed interface Session {
 }
 
 data class Tokens(val accessToken: String, val idToken: String, val refreshToken: String)
+
+@Serializable
+data class RefreshedTokens(val accessToken: String, val idToken: String)
