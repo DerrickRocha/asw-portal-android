@@ -23,13 +23,14 @@ class TenantsRepositoryImplementation(
     override suspend fun getTenants(): List<Tenant> = withContext(dispatcher) {
         try {
             client.getJson<List<Tenant>>("/tenants/all")
-        } catch (exception: Exception) {
-            throw exception
+        } catch (_: Exception) {
+            throw GetTenantsException("Error Loading Tenants")
         }
     }
 
     override suspend fun saveTenantId(tenantId: Int) = withContext(dispatcher) {
         appPreferencesStore.saveTenantId(tenantId)
     }
-
 }
+
+data class GetTenantsException(val errorString: String): Exception()

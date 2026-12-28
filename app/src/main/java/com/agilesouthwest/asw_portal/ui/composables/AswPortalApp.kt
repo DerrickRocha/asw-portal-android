@@ -60,7 +60,7 @@ fun HomeNavDisplay(modifier: Modifier) {
 
 @Composable
 fun TenantDetailsScreen() {
-    Text("I'm afraid I'm going to die.")
+    Text("Hello World")
 }
 
 @Composable

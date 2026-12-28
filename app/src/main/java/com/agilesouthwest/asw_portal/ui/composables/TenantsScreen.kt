@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -20,22 +22,27 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.agilesouthwest.asw_portal.data.models.Tenant
+import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsScreenState
 import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsScreenViewModel
-import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsState
 
 @Composable
 fun TenantsScreen(viewmodel: TenantsScreenViewModel = viewModel(), onItemClicked: (Int) -> Unit) {
     val state by viewmodel.tenantsState.collectAsState()
-    TenantsScreenContent(state, onItemClicked)
+    TenantsScreenContent(state, onItemClicked, viewmodel::retry)
 }
 
 @Composable
-fun TenantsScreenContent(state: TenantsState, onItemClicked: (Int) -> Unit = {}) {
+fun TenantsScreenContent(
+    state: TenantsScreenState,
+    onItemClicked: (Int) -> Unit = {},
+    onRetryClicked: () -> Unit = {}
+) {
     Scaffold(
         topBar = {
             TenantsScreenTopBar()
@@ -45,24 +52,51 @@ fun TenantsScreenContent(state: TenantsState, onItemClicked: (Int) -> Unit = {})
         Box(
             modifier = Modifier
                 .padding(padding)
-                .fillMaxSize()
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center
         ) {
-            Column(
-                modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxSize(),
+            when(state) {
+                is TenantsScreenState.Error -> ErrorSection(state.message, onRetryClicked)
+                TenantsScreenState.Loading -> CircularProgressIndicator()
+                is TenantsScreenState.Tenants -> TenantsSection(state.tenants, onItemClicked)
+            }
+        }
+    }
+}
+
+@Composable
+fun TenantsSection(tenants: List<Tenant>, onItemClicked: (Int) -> Unit) {
+    Column(
+        modifier = Modifier
+            .padding(16.dp)
+            .fillMaxSize(),
+    ) {
+
+        if (tenants.isNotEmpty()) {
+            Text("Please select a Tenant")
+            Spacer(Modifier.height(16.dp))
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text("Please select a Tenant")
-                Spacer(Modifier.height(16.dp))
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    items(items = state.tenantsList, key = { it.tenantId }) {
-                        TenantListItem(tenant = it, onItemClicked)
-                    }
+                items(items = tenants, key = { it.tenantId }) {
+                    TenantListItem(tenant = it, onItemClicked)
                 }
             }
+        }
+
+    }
+}
+
+@Composable
+fun ErrorSection(errorMessage: String, onRetryClicked: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(text = errorMessage)
+        Spacer(modifier = Modifier.height(8.dp))
+        Button(onClick = onRetryClicked) {
+            Text("Retry")
         }
     }
 }
@@ -94,5 +128,5 @@ fun TenantsScreenTopBar() {
 @Composable
 @Preview(showSystemUi = true)
 fun HomeScreenPreview() {
-    TenantsScreenContent(TenantsState())
+    TenantsScreenContent(TenantsScreenState.Error("Error loading tenants"))
 }
