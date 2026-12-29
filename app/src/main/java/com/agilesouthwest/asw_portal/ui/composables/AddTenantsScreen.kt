@@ -2,6 +2,7 @@ package com.agilesouthwest.asw_portal.ui.composables
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -17,6 +20,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,6 +31,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -107,7 +112,9 @@ fun AddTenantContent(
                 lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(
                     showKeyboardOnFocus = true,
-                    imeAction = ImeAction.Next
+                    imeAction = ImeAction.Next,
+                    keyboardType = KeyboardType.Uri,
+                    autoCorrectEnabled = false
                 ),
             )
 
@@ -120,7 +127,9 @@ fun AddTenantContent(
                 lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(
                     showKeyboardOnFocus = true,
-                    imeAction = ImeAction.Next
+                    imeAction = ImeAction.Next,
+                    keyboardType = KeyboardType.Uri,
+                    autoCorrectEnabled = false
                 ),
             )
 
@@ -132,18 +141,29 @@ fun AddTenantContent(
                 },
                 lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
                     showKeyboardOnFocus = true,
                     imeAction = ImeAction.Done,
                 ),
                 onKeyboardAction = { onAddTenantClicked() },
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Button(onClick = onAddTenantClicked, enabled = !state.isLoading) {
-                Text(text = "Add Company")
+            Button(
+                onClick = onAddTenantClicked,
+                enabled = !state.isLoading,
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(16.dp),
+
+            ) {
+                Text(text = if(state.error != null) "Retry" else "Add Company")
+                if (state.isLoading) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                }
             }
-            if (state.isLoading) {
-                CircularProgressIndicator(modifier = Modifier.padding(16.dp))
-            }
+
+            if(state.error != null)
+                Text(text = state.error, color = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -152,6 +172,6 @@ fun AddTenantContent(
 @Composable
 fun AddTenantScreenPreview() {
     AswPortalTheme() {
-        AddTenantContent(AddTenantScreenState())
+        AddTenantContent(AddTenantScreenState(isLoading = false, error = "error Adding data"))
     }
 }
