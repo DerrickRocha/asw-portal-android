@@ -16,6 +16,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -24,16 +26,20 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.agilesouthwest.asw_portal.R
 import com.agilesouthwest.asw_portal.data.models.Tenant
 import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsScreenState
 import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsScreenViewModel
 
 @Composable
 fun TenantsScreen(viewmodel: TenantsScreenViewModel = viewModel(), onItemClicked: (Int) -> Unit) {
-    val state by viewmodel.tenantsState.collectAsState()
+    val state by viewmodel.tenantsState.collectAsStateWithLifecycle()
     TenantsScreenContent(state, onItemClicked, viewmodel::retry)
 }
 
@@ -46,6 +52,9 @@ fun TenantsScreenContent(
     Scaffold(
         topBar = {
             TenantsScreenTopBar()
+        },
+        floatingActionButton = {
+            AddTenantButton()
         }
     ) { padding ->
 
@@ -65,6 +74,16 @@ fun TenantsScreenContent(
 }
 
 @Composable
+fun AddTenantButton() {
+    FloatingActionButton(onClick = {}) {
+        Icon(
+            painter = painterResource(id = R.drawable.ic_add),
+            contentDescription = "Add new company"
+        )
+    }
+}
+
+@Composable
 fun TenantsSection(tenants: List<Tenant>, onItemClicked: (Int) -> Unit) {
     Column(
         modifier = Modifier
@@ -73,7 +92,7 @@ fun TenantsSection(tenants: List<Tenant>, onItemClicked: (Int) -> Unit) {
     ) {
 
         if (tenants.isNotEmpty()) {
-            Text("Please select a Tenant")
+            Text("Please select a Company")
             Spacer(Modifier.height(16.dp))
             LazyColumn(
                 modifier = Modifier.weight(1f),
@@ -83,6 +102,8 @@ fun TenantsSection(tenants: List<Tenant>, onItemClicked: (Int) -> Unit) {
                     TenantListItem(tenant = it, onItemClicked)
                 }
             }
+        } else {
+            Text(text = "Please add a company to get started.")
         }
 
     }
@@ -128,5 +149,5 @@ fun TenantsScreenTopBar() {
 @Composable
 @Preview(showSystemUi = true)
 fun HomeScreenPreview() {
-    TenantsScreenContent(TenantsScreenState.Error("Error loading tenants"))
+    TenantsScreenContent(TenantsScreenState.Tenants(emptyList()))
 }
