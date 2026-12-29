@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -87,7 +88,6 @@ fun AddTenantButton() {
 fun TenantsSection(tenants: List<Tenant>, onItemClicked: (Int) -> Unit) {
     Column(
         modifier = Modifier
-            .padding(16.dp)
             .fillMaxSize(),
     ) {
 
@@ -96,6 +96,7 @@ fun TenantsSection(tenants: List<Tenant>, onItemClicked: (Int) -> Unit) {
             Spacer(Modifier.height(16.dp))
             LazyColumn(
                 modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 items(items = tenants, key = { it.tenantId }) {
@@ -125,10 +126,11 @@ fun ErrorSection(errorMessage: String, onRetryClicked: () -> Unit) {
 @Composable
 fun TenantListItem(tenant: Tenant, onItemClicked: (Int) -> Unit) {
     Card(modifier = Modifier
-        .fillMaxWidth()
-        .clickable(onClick = {
+        .fillMaxWidth(),
+        onClick = {
             onItemClicked(tenant.tenantId)
-        })) {
+        }
+    ) {
         Row(modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp)) {
@@ -141,7 +143,6 @@ fun TenantListItem(tenant: Tenant, onItemClicked: (Int) -> Unit) {
 @Composable
 fun TenantsScreenTopBar() {
     TopAppBar(
-        modifier = Modifier.fillMaxWidth(),
         title = { Text(text = "Home") }
     )
 }
