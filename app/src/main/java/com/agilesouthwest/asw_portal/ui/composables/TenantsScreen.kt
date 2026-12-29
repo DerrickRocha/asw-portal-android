@@ -1,6 +1,5 @@
 package com.agilesouthwest.asw_portal.ui.composables
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,11 +22,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,23 +36,28 @@ import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsScreenState
 import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsScreenViewModel
 
 @Composable
-fun TenantsScreen(viewmodel: TenantsScreenViewModel = viewModel(), onItemClicked: (Int) -> Unit) {
+fun TenantsScreen(
+    viewmodel: TenantsScreenViewModel = viewModel(),
+    onItemClicked: (Int) -> Unit,
+    onAddTenantClicked: () -> Unit
+) {
     val state by viewmodel.tenantsState.collectAsStateWithLifecycle()
-    TenantsScreenContent(state, onItemClicked, viewmodel::retry)
+    TenantsScreenContent(state, onItemClicked, viewmodel::retry, onAddTenantClicked)
 }
 
 @Composable
 fun TenantsScreenContent(
     state: TenantsScreenState,
     onItemClicked: (Int) -> Unit = {},
-    onRetryClicked: () -> Unit = {}
+    onRetryClicked: () -> Unit = {},
+    onAddTenantClicked: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
             TenantsScreenTopBar()
         },
         floatingActionButton = {
-            AddTenantButton()
+            AddTenantButton(onAddTenantClicked)
         }
     ) { padding ->
 
@@ -75,8 +77,8 @@ fun TenantsScreenContent(
 }
 
 @Composable
-fun AddTenantButton() {
-    FloatingActionButton(onClick = {}) {
+fun AddTenantButton(onAddTenantClicked: () -> Unit) {
+    FloatingActionButton(onClick = onAddTenantClicked) {
         Icon(
             painter = painterResource(id = R.drawable.ic_add),
             contentDescription = "Add new company"
