@@ -47,9 +47,8 @@ fun AddTenantScreen(
 ) {
     val currentCompanyAdded by rememberUpdatedState(onCompanyAdded)
     LaunchedEffect(viewModel.events) {
-        viewModel.events.collect { onAdded ->
-            if (onAdded)
-                currentCompanyAdded()
+        viewModel.events.collect {
+            currentCompanyAdded()
         }
     }
     val state by viewModel.addTenantScreenState.collectAsStateWithLifecycle()

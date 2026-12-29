@@ -6,14 +6,17 @@ import androidx.lifecycle.viewModelScope
 import com.agilesouthwest.asw_portal.Dependencies
 import com.agilesouthwest.asw_portal.data.repositories.AddNewTenantResult
 import com.agilesouthwest.asw_portal.data.repositories.TenantsRepository
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
 
 class AddTenantScreenViewModel(
@@ -25,35 +28,42 @@ class AddTenantScreenViewModel(
     val customDomainState = TextFieldState()
     val notificationEmailState = TextFieldState()
 
-    private val _events = MutableSharedFlow<Boolean>()
-    val events = _events.asSharedFlow()
+    private val _events = Channel<Unit>(Channel.BUFFERED)
+    val events = _events.receiveAsFlow()
 
     private val _addTenantScreenState = MutableStateFlow(AddTenantScreenState())
     val addTenantScreenState: StateFlow<AddTenantScreenState> = _addTenantScreenState.asStateFlow()
 
     fun onAddTenantClicked() {
         if (addTenantScreenState.value.isLoading) return
-        _addTenantScreenState.update { it.copy(error = null) }
+
+        val companyName = nameState.text.toString()
+        val subdomain = subdomainState.text.toString()
+        val customDomain = customDomainState.text.toString()
+        val notificationEmail = notificationEmailState.text.toString()
+
+        _addTenantScreenState.value = AddTenantScreenState(isLoading = true)
 
         viewModelScope.launch {
-            _addTenantScreenState.update { it.copy(isLoading = true) }
-            val companyName = nameState.text.toString()
-            val subdomain = subdomainState.text.toString()
-            val customDomain = customDomainState.text.toString()
-            val notificationEmail = notificationEmailState.text.toString()
+            try {
+                val result =
+                    repository.addNewTenant(companyName, subdomain, customDomain, notificationEmail)
 
-            val result = repository.addNewTenant(companyName, subdomain, customDomain, notificationEmail)
+                when (result) {
+                    AddNewTenantResult.Success -> {
+                        _events.send(Unit)
+                    }
 
-            _addTenantScreenState.update { it.copy(isLoading = false) }
-
-            when(result) {
-                AddNewTenantResult.Success -> {
-                    _events.emit(true)
+                    is AddNewTenantResult.Error -> {
+                        _addTenantScreenState.update { it.copy(error = result.message) }
+                    }
                 }
-
-                is AddNewTenantResult.Error -> {
-                    _addTenantScreenState.update { it.copy(error = result.message) }
-                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                _addTenantScreenState.update { it.copy(error = "Could not add company") }
+            } finally {
+                _addTenantScreenState.update { it.copy(isLoading = false) }
             }
 
         }
