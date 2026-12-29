@@ -59,9 +59,11 @@ fun HomeNavDisplay(modifier: Modifier) {
                 TenantDetailsScreen()
             }
             entry<AppKey.AddTenantKey> {
-                AddTenantScreen({
-                    backstack.removeLastOrNull()
-                })
+                AddTenantScreen(
+                    onCompanyAdded = {
+                        backstack.removeLastOrNull()
+                    }
+                )
             }
         }
     )
