@@ -46,7 +46,7 @@ fun AddTenantScreen(
     onCompanyAdded: () -> Unit
 ) {
     val currentCompanyAdded by rememberUpdatedState(onCompanyAdded)
-    LaunchedEffect(viewModel.events) {
+    LaunchedEffect(viewModel) {
         viewModel.events.collect {
             currentCompanyAdded()
         }
