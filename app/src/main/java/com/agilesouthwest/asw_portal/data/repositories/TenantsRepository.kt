@@ -2,13 +2,13 @@ package com.agilesouthwest.asw_portal.data.repositories
 
 import com.agilesouthwest.asw_portal.data.AppPreferencesStore
 import com.agilesouthwest.asw_portal.data.models.Tenant
+import com.agilesouthwest.asw_portal.data.network.HttpStatusException
 import com.agilesouthwest.asw_portal.data.network.getJson
+import com.agilesouthwest.asw_portal.data.network.postJson
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
-import kotlin.time.Duration.Companion.seconds
 
 interface TenantsRepository {
     suspend fun getTenants(): List<Tenant>
@@ -46,13 +46,23 @@ class TenantsRepositoryImplementation(
         customDomain: String,
         notificationEmail: String
     ): AddNewTenantResult = withContext(dispatcher) {
-        delay(2.seconds)
-        AddNewTenantResult.Success
+        try {
+            client.postJson<AddNewTenantRequest, AddNewTenantResponse>(
+                url = "/tenants/",
+                body = AddNewTenantRequest(companyName, subdomain, customDomain, notificationEmail)
+            )
+            AddNewTenantResult.Success
+        } catch (e: HttpStatusException) {
+            AddNewTenantResult.Error(e.error.detail)
+        } catch (e: Exception) {
+            AddNewTenantResult.Error("Unknown")
+        }
     }
 }
 
 sealed interface AddNewTenantResult {
-    data object Success: AddNewTenantResult
-    data class Error(val message: String): AddNewTenantResult
+    data object Success : AddNewTenantResult
+    data class Error(val message: String) : AddNewTenantResult
 }
-data class GetTenantsException(val errorString: String): Exception()
+
+data class GetTenantsException(val errorString: String) : Exception()

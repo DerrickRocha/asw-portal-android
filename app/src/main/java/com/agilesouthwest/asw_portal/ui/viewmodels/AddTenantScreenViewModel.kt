@@ -61,11 +61,10 @@ class AddTenantScreenViewModel(
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
-                _addTenantScreenState.update { it.copy(error = "Could not add company") }
+                _addTenantScreenState.update { it.copy(error = "Error adding company. Please try again.") }
             } finally {
                 _addTenantScreenState.update { it.copy(isLoading = false) }
             }
-
         }
     }
 }
