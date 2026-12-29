@@ -10,14 +10,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.agilesouthwest.asw_portal.R
 import com.agilesouthwest.asw_portal.ui.theme.AswPortalTheme
 
 @Composable
@@ -25,22 +29,28 @@ fun AddTenantScreen(onCompanyAdded: () -> Unit) {
     AddTenantContent()
 }
 
-/**
- * public string Name {set; get;}
- *     public string SubDomain {set; get;}
- *     public string? CustomDomain {set; get;}
- *
- *     public string? NotificationEmail {set; get;}
- **/
-
 @Composable
 fun AddTenantContent(
     nameState: TextFieldState = rememberTextFieldState(),
     subDomainState: TextFieldState = rememberTextFieldState(),
     customDomainState: TextFieldState = rememberTextFieldState(),
-    notificationEmailState: TextFieldState = rememberTextFieldState()
+    notificationEmailState: TextFieldState = rememberTextFieldState(),
+    onAddTenantClicked: () -> Unit = {}
 ) {
-    Scaffold(modifier = Modifier.fillMaxSize()) { padding ->
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            AswTopAppBar("Add New Company")
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddTenantClicked) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_add),
+                    contentDescription = "Add new company"
+                )
+            }
+        }
+    ) { padding ->
         Box(modifier = Modifier.fillMaxWidth()
             .padding(padding)) {
             Column(
