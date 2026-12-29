@@ -8,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -46,14 +45,24 @@ fun HomeNavDisplay(modifier: Modifier) {
             rememberViewModelStoreNavEntryDecorator()
         ),
         entryProvider = entryProvider {
-                entry(AppKey.TenantsKey) {
-                    TenantsScreen(onItemClicked = {
+            entry(AppKey.TenantsKey) {
+                TenantsScreen(
+                    onItemClicked = {
                         backstack.add(AppKey.TenantDetailsKey(it))
-                    })
-                }
-                entry<AppKey.TenantDetailsKey> {
-                    TenantDetailsScreen()
-                }
+                    },
+                    onAddTenantClicked = {
+                        backstack.add(AppKey.AddTenantKey)
+                    }
+                )
+            }
+            entry<AppKey.TenantDetailsKey> {
+                TenantDetailsScreen()
+            }
+            entry<AppKey.AddTenantKey> {
+                AddTenantScreen({
+                    backstack.removeLastOrNull()
+                })
+            }
         }
     )
 }
