@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +17,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -24,16 +27,20 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.agilesouthwest.asw_portal.R
 import com.agilesouthwest.asw_portal.data.models.Tenant
 import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsScreenState
 import com.agilesouthwest.asw_portal.ui.viewmodels.TenantsScreenViewModel
 
 @Composable
 fun TenantsScreen(viewmodel: TenantsScreenViewModel = viewModel(), onItemClicked: (Int) -> Unit) {
-    val state by viewmodel.tenantsState.collectAsState()
+    val state by viewmodel.tenantsState.collectAsStateWithLifecycle()
     TenantsScreenContent(state, onItemClicked, viewmodel::retry)
 }
 
@@ -46,6 +53,9 @@ fun TenantsScreenContent(
     Scaffold(
         topBar = {
             TenantsScreenTopBar()
+        },
+        floatingActionButton = {
+            AddTenantButton()
         }
     ) { padding ->
 
@@ -65,24 +75,36 @@ fun TenantsScreenContent(
 }
 
 @Composable
+fun AddTenantButton() {
+    FloatingActionButton(onClick = {}) {
+        Icon(
+            painter = painterResource(id = R.drawable.ic_add),
+            contentDescription = "Add new company"
+        )
+    }
+}
+
+@Composable
 fun TenantsSection(tenants: List<Tenant>, onItemClicked: (Int) -> Unit) {
     Column(
         modifier = Modifier
-            .padding(16.dp)
             .fillMaxSize(),
     ) {
 
         if (tenants.isNotEmpty()) {
-            Text("Please select a Tenant")
+            Text("Please select a Company")
             Spacer(Modifier.height(16.dp))
             LazyColumn(
                 modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 items(items = tenants, key = { it.tenantId }) {
                     TenantListItem(tenant = it, onItemClicked)
                 }
             }
+        } else {
+            Text(text = "Please add a company to get started.")
         }
 
     }
@@ -104,10 +126,11 @@ fun ErrorSection(errorMessage: String, onRetryClicked: () -> Unit) {
 @Composable
 fun TenantListItem(tenant: Tenant, onItemClicked: (Int) -> Unit) {
     Card(modifier = Modifier
-        .fillMaxWidth()
-        .clickable(onClick = {
+        .fillMaxWidth(),
+        onClick = {
             onItemClicked(tenant.tenantId)
-        })) {
+        }
+    ) {
         Row(modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp)) {
@@ -120,7 +143,6 @@ fun TenantListItem(tenant: Tenant, onItemClicked: (Int) -> Unit) {
 @Composable
 fun TenantsScreenTopBar() {
     TopAppBar(
-        modifier = Modifier.fillMaxWidth(),
         title = { Text(text = "Home") }
     )
 }
@@ -128,5 +150,5 @@ fun TenantsScreenTopBar() {
 @Composable
 @Preview(showSystemUi = true)
 fun HomeScreenPreview() {
-    TenantsScreenContent(TenantsScreenState.Error("Error loading tenants"))
+    TenantsScreenContent(TenantsScreenState.Tenants(emptyList()))
 }
